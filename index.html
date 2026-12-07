@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172b24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Allergen-Check">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Allergen-Check</title>
+<style>
+:root{color-scheme:light;--ink:#172b24;--muted:#66736d;--line:#dce5df;--bg:#f4f7f4;--green:#176b45;--red:#a51d27;--amber:#8a5700}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{background:#172b24;color:white;padding:calc(20px + env(safe-area-inset-top)) 19px 21px}header h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:#d4e2d9;font-size:14px}
+main{max-width:680px;margin:0 auto;padding:16px 14px 28px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;margin:0 0 13px;box-shadow:0 3px 14px #18332608}
+h2{font-size:18px;margin:0 0 10px}.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+button{border:0;border-radius:12px;padding:14px 16px;font:650 16px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;background:var(--green);color:white;width:100%;margin-top:9px;min-height:48px}
+button.secondary{background:#e8efea;color:var(--ink)}input{width:100%;padding:14px;border:1px solid #b9c9bf;border-radius:11px;font:17px -apple-system,sans-serif;margin-top:7px;min-height:48px}
+#reader{width:100%;overflow:hidden;border-radius:12px;margin-top:12px}#reader video{border-radius:12px}
+.hidden{display:none!important}.status{border-radius:13px;padding:15px;margin-top:12px;font-weight:650}.danger{background:#fff0ef;color:var(--red);border:1px solid #f1c4c1}.caution{background:#fff7e6;color:var(--amber);border:1px solid #efd9a8}.ok{background:#eaf6ef;color:#176b45;border:1px solid #c8e4d2}.unknown{background:#f0f2f1;color:#46524b;border:1px solid #d8dfda}
+ul{padding-left:20px;margin:8px 0}li{margin:5px 0}.product{font-size:20px;font-weight:750}.small{font-size:13px;color:var(--muted)}.tag{display:inline-block;background:#edf2ee;border-radius:99px;padding:5px 9px;margin:3px 4px 0 0;font-size:12px}
+.focus{border:2px solid #e8c66c;background:#fffaf0}.focus h2{color:#765000}.disclaimer{font-size:12px;color:#58645d;line-height:1.5}
+footer{max-width:680px;margin:auto;padding:0 18px 30px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>🥜 Allergen-Check</h1><p>Lebensmittel scannen – Haselnüsse besonders im Blick.</p></header>
+<main>
+<section class="card focus">
+<h2>🥜 Haselnuss-Schutz im Fokus</h2>
+<p class="hint">Die Prüfung sucht gezielt nach Haselnuss und zusätzlich nach weiteren Schalenfrüchten sowie wichtigen Allergenen.</p>
+</section>
+<section class="card">
+<h2>Barcode scannen</h2>
+<p class="hint">Auf dem iPhone den Kamerazugriff erlauben und den Barcode ruhig in den Rahmen halten. Die Kamera funktioniert nur über eine sichere HTTPS-Adresse.</p>
+<button id="start">Kamera starten</button><button id="stop" class="secondary hidden">Kamera stoppen</button>
+<div id="reader" class="hidden"></div><p id="cameraMsg" class="hint" aria-live="polite"></p>
+</section>
+<section class="card">
+<h2>Barcode manuell eingeben</h2>
+<form id="manualForm"><label for="barcode" class="small">EAN / GTIN</label><input id="barcode" inputmode="numeric" autocomplete="off" placeholder="Barcode-Ziffern" pattern="[0-9]{8,14}" required><button type="submit">Produkt prüfen</button></form>
+</section>
+<section id="resultCard" class="card hidden" aria-live="polite"><h2>Prüfergebnis</h2><div id="result"></div></section>
+<section class="card">
+<h2>Weitere Allergene</h2>
+<div class="tag">Haselnuss</div><div class="tag">Mandeln</div><div class="tag">Walnüsse</div><div class="tag">Cashew</div><div class="tag">Pistazien</div><div class="tag">Pekannüsse</div><div class="tag">Paranüsse</div><div class="tag">Macadamia</div><div class="tag">Erdnüsse</div><div class="tag">Milch</div><div class="tag">Ei</div><div class="tag">Soja</div><div class="tag">Glutenhaltiges Getreide</div><div class="tag">Sesam</div><div class="tag">Sellerie</div><div class="tag">Senf</div><div class="tag">Fisch</div><div class="tag">Krebstiere</div><div class="tag">Weichtiere</div><div class="tag">Lupinen</div><div class="tag">Schwefeldioxid/Sulfite</div>
+<p class="hint">Die zusätzlichen Allergene werden ebenfalls angezeigt. Haselnuss wird im Ergebnis immer besonders hervorgehoben.</p>
+</section>
+</main>
+<footer><strong>Wichtiger Sicherheitshinweis:</strong> Diese App ist eine zusätzliche Orientierung und keine Allergiesicherheits-Garantie. Produktdaten können fehlen, veraltet oder unvollständig sein. Ein fehlender Treffer bedeutet nicht, dass ein Produkt sicher ist. Bei einer Haselnuss- oder anderen Allergie immer die aktuelle Verpackung und die hervorgehobene Allergenkennzeichnung prüfen. Bei Unsicherheit nicht verzehren. Produktdatenquelle: Open Food Facts.</footer>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const groups=[
+ {name:"Haselnuss",terms:["hazelnut","hazelnuts","haselnuss","haselnüsse","haselnusskerne"] ,priority:true},
+ {name:"Mandeln",terms:["almond","almonds","mandel","mandeln"]},
+ {name:"Walnüsse",terms:["walnut","walnuts","walnuss","walnüsse"]},
+ {name:"Cashew",terms:["cashew","cashews"]},
+ {name:"Pistazien",terms:["pistachio","pistachios","pistazie","pistazien"]},
+ {name:"Pekannüsse",terms:["pecan","pecans","pekannuss","pekannüsse"]},
+ {name:"Paranüsse",terms:["brazil nut","brazil nuts","paranuss","paranüsse"]},
+ {name:"Macadamia",terms:["macadamia"]},
+ {name:"Erdnüsse",terms:["peanut","peanuts","erdnuss","erdnüsse","arachis"]},
+ {name:"Milch",terms:["milk","milch","lactose","molke","whey","casein","kasein"]},
+ {name:"Ei",terms:["egg","eggs","ei","eier","albumin"]},
+ {name:"Soja",terms:["soy","soya","soja"]},
+ {name:"Glutenhaltiges Getreide",terms:["wheat","weizen","rye","roggen","barley","gerste","oat","hafer","spelt","dinkel","gluten"]},
+ {name:"Sesam",terms:["sesame","sesam"]},
+ {name:"Sellerie",terms:["celery","sellerie"]},
+ {name:"Senf",terms:["mustard","senf"]},
+ {name:"Fisch",terms:["fish","fisch"]},
+ {name:"Krebstiere",terms:["crustacean","crustaceans","krebstier","krebstiere","shrimp","prawn","krabbe","garnele"]},
+ {name:"Weichtiere",terms:["mollusc","molluscs","weichtier","weichtiere","mussel","muschel","squid","calamari"]},
+ {name:"Lupinen",terms:["lupin","lupine","lupinen"]},
+ {name:"Schwefeldioxid/Sulfite",terms:["sulphur dioxide","sulfur dioxide","schwefeldioxid","sulfite","sulfit"]}
+];
+function clean(s){return (s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[_-]/g," ")}
+function findGroups(text){const t=clean(text);return groups.filter(g=>g.terms.some(term=>t.includes(clean(term))))}
+function findTags(tags){return findGroups((tags||[]).join(" "))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function show(html){$("resultCard").classList.remove("hidden");$("result").innerHTML=html}
+async function lookup(code){
+ code=(code||"").replace(/\D/g,"");
+ if(!/^\d{8,14}$/.test(code)){show('<div class="status unknown">Bitte einen gültigen Barcode mit 8 bis 14 Ziffern eingeben.</div>');return}
+ $("resultCard").classList.remove("hidden");$("result").innerHTML="<p>Produktdaten werden geladen …</p>";
+ try{
+  const fields="product_name,brands,ingredients_text,allergens,allergens_tags,traces,traces_tags";
+  const res=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${fields}`);
+  if(!res.ok)throw Error();
+  const data=await res.json();
+  if(data.status!==1||!data.product){show(`<div class="status unknown">Barcode ${code} wurde nicht in der Produktdatenbank gefunden.</div><p>Das ist keine Entwarnung. Bitte Zutatenliste und Allergenhinweise auf der Verpackung prüfen.</p>`);return}
+  const p=data.product, ingredients=p.ingredients_text||"", allergenRaw=[p.allergens||"",p.traces||""].join(" ");
+  const ingredientHits=findGroups(ingredients), allergenHits=findTags(p.allergens_tags), traceHits=findTags(p.traces_tags), rawHits=findGroups(allergenRaw);
+  const detected=[...new Map([...ingredientHits,...allergenHits,...rawHits].map(x=>[x.name,x])).values()];
+  const traces=[...new Map(traceHits.map(x=>[x.name,x])).values()];
+  const hazelIngredient=[...ingredientHits,...allergenHits,...rawHits].some(x=>x.priority);
+  const hazelTrace=traces.some(x=>x.priority)||(/hazelnut|haselnuss/i.test(p.traces||""));
+  const nonHazel=detected.filter(x=>!x.priority);
+  let banner="";
+  if(hazelIngredient) banner='<div class="status danger">🚨 HASSELNUSS ERKANNT – Produkt nicht verzehren, Verpackung prüfen!</div>';
+  else if(hazelTrace) banner='<div class="status caution">⚠️ HASSELNUSS-SPURENHINWEIS – Produkt vorsichtshalber meiden und Verpackung prüfen.</div>';
+  else if(detected.length||traces.length) banner='<div class="status caution">⚠️ ANDERES ALLERGEN ERKANNT – Details unten prüfen.</div>';
+  else banner='<div class="status unknown">Keine der gesuchten Angaben in den verfügbaren Daten gefunden. Das ist KEINE Entwarnung.</div>';
+  let details="";
+  if(detected.length)details+=`<p><b>Als Zutat / Allergen gelistet:</b> ${detected.map(x=>`<span class="tag">${esc(x.name)}</span>`).join(" ")}</p>`;
+  if(traces.length)details+=`<p><b>Spurenhinweis:</b> ${traces.map(x=>`<span class="tag">${esc(x.name)}</span>`).join(" ")}</p>`;
+  if(!details)details="<p>In den vorhandenen Daten wurde kein passender Begriff erkannt.</p>";
+  const ingredientHtml=ingredients?`<details><summary>Zutatenliste aus Datenbank anzeigen</summary><p>${esc(ingredients)}</p></details>`:"<p class='small'>Keine Zutatenliste hinterlegt.</p>";
+  show(`<div class="product">${esc(p.product_name||"Produktname nicht hinterlegt")}</div><p class="small">${esc(p.brands||"")} · Barcode ${code}</p>${banner}${details}${ingredientHtml}<p class="hint">Haselnussprüfung: <b>${hazelIngredient?"Treffer in Zutaten-/Allergenangaben":hazelTrace?"Spurenhinweis erkannt":"Kein Treffer in den verfügbaren Daten"}</b></p><p class="hint">Datenbank: Open Food Facts. Einträge können unvollständig oder fehlerhaft sein.</p>`);
+ }catch(e){show('<div class="status unknown">Produktprüfung gerade nicht möglich. Internetverbindung prüfen und Verpackung direkt kontrollieren.</div>')}
+}
+$("manualForm").addEventListener("submit",e=>{e.preventDefault();lookup($("barcode").value)});
+let scanner=null,scanning=false;
+$("start").addEventListener("click",async()=>{
+ if(!window.Html5Qrcode){$("cameraMsg").textContent="Scanner konnte nicht geladen werden. Barcode bitte manuell eingeben.";return}
+ try{$("reader").classList.remove("hidden");$("start").classList.add("hidden");$("stop").classList.remove("hidden");
+ scanner=new Html5Qrcode("reader");await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:260,height:150},aspectRatio:1.6},code=>{ $("barcode").value=code;stopScanner();lookup(code)},()=>{});scanning=true;$("cameraMsg").textContent="Kamera aktiv – Barcode in den Rahmen halten."}
+ catch(e){$("reader").classList.add("hidden");$("start").classList.remove("hidden");$("stop").classList.add("hidden");$("cameraMsg").textContent="Kamera nicht verfügbar. HTTPS und Kamerafreigabe prüfen oder Barcode manuell eingeben."}
+});
+async function stopScanner(){if(scanner&&scanning){try{await scanner.stop();await scanner.clear()}catch(e){}}scanning=false;scanner=null;$("reader").classList.add("hidden");$("start").classList.remove("hidden");$("stop").classList.add("hidden")}
+$("stop").addEventListener("click",stopScanner);
+if("serviceWorker"in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
